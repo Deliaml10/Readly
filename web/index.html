@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Readly</title>
+<meta name="claude:search" content="Readly es una estantería de libros personal en español. Se crean libros con nombre, autor, valoración de estrellas, resumen y fechas de lectura, y aparecen como lomos verticales en un mueble de madera; al tocar uno se ve su portada ilustrada y su ficha, que se puede editar. Estética oscura de librería romántica, con rosas y velas. Registro o diario de lecturas, biblioteca virtual, parecido a Goodreads.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5b3426">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <svg class="garland" id="garland" viewBox="0 0 170 112" aria-hidden="true"></svg>
+    <div class="top">
+      <div><h1>Readly</h1><p id="count"></p></div>
+      <button class="icon" id="find" aria-label="Buscar y ordenar" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button>
+    </div>
+    <div class="tools" id="tools" hidden>
+      <input id="q" type="search" placeholder="Título o autor" aria-label="Buscar por título o autor">
+      <select id="sort" aria-label="Ordenar"><option value="new">Por llegada</option><option value="title">Por título</option><option value="author">Por autor</option><option value="rating">Mejor valorados</option></select>
+    </div>
+    <p class="note" id="demo" hidden>Libros de ejemplo. <button class="link" id="clear">Vaciar la estantería</button></p>
+  </header>
+  <main id="shelves"></main>
+</div>
+<button class="btn" id="add">Añadir libro</button>
+
+<dialog id="view" aria-labelledby="vt"><div class="bar"><button class="txt" id="vclose">Volver</button><button class="txt" id="vedit">Editar</button></div><div class="cols" id="vbody"></div></dialog>
+
+<dialog id="edit" aria-labelledby="et">
+  <div class="bar"><button class="txt" id="ecancel" type="button">Cancelar</button><h2 id="et">Nuevo libro</h2><button class="txt" type="submit" form="form">Guardar</button></div>
+  <form id="form" novalidate autocomplete="off">
+    <div class="make"><div class="book" id="prev"></div><div><button class="btn sec" id="redraw" type="button">Cambiar dibujo</button><div class="pals" id="pals" role="group" aria-label="Color del libro"></div></div></div>
+    <div><label for="title">Nombre del libro</label><input id="title" maxlength="140" aria-describedby="terr"><p class="err" id="terr" role="alert" hidden>Escribe el nombre del libro para guardarlo.</p></div>
+    <div><label for="author">Autor <small>(opcional)</small></label><input id="author" maxlength="90"></div>
+    <div><div class="lab" id="rl">Valoración <small>(opcional)</small></div><div class="rate" id="rate" role="group" aria-labelledby="rl"></div></div>
+    <div><div class="two"><div><label for="start">Empezado <small>(opcional)</small></label><input id="start" type="date"></div><div><label for="end">Terminado <small>(opcional)</small></label><input id="end" type="date"></div></div><p class="err" id="derr" role="alert" hidden>La fecha de fin no puede ser anterior a la de inicio.</p></div>
+    <div><label for="summary">Resumen <small>(opcional)</small></label><textarea id="summary" maxlength="4000"></textarea></div>
+    <button class="btn" type="submit">Guardar en la estantería</button>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

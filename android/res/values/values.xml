@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="wall">#1c0c13</color>
+  <color name="bar">#5b3426</color>
+  <color name="icon_bg">#4a1422</color>
+  <style name="Readly" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/wall</item>
+    <item name="android:statusBarColor">@color/bar</item>
+    <item name="android:navigationBarColor">@color/wall</item>
+    <item name="android:colorAccent">#e58c95</item>
+  </style>
+</resources>
