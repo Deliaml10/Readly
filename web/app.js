@@ -28,27 +28,18 @@ const samples = () => [
 let books = parse(store.get('books'));
 let demo = store.get('demo') === '1';
 if (!Array.isArray(books)) { books = native ? [] : samples(); if (!native) { demo = true; store.set('demo', '1'); store.set('books', JSON.stringify(books)); } }
+const PENCIL = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 21l1-5L16 4l4 4L8 20z"/></svg>';
+let decor = parse(store.get('decor')), decorating = false;
+if (!decor || !Array.isArray(decor.shelves)) decor = {garland: 'rosas', shelves: [[null, null], [null, 'velas'], ['jarron', 'libros'], [null, 'arena']]};
 let q = '', sort = store.get('sort') || 'new', current = null, draft = null;
 const save = () => { const ok = store.set('books', JSON.stringify(books)); if (!ok) toast('No se ha podido guardar en este dispositivo.'); return ok; };
 
 /* ---------- Estantería ---------- */
-const R = (x, y, s) => ART.rose(x, y, s, '#7d1c33', '#b8405a', '#ffc9c4'), L = (x, y, l, a) => ART.leaf(x, y, l, a, '#4c5a35');
-$('garland').innerHTML = `<path d="M170 14C120 30 70 8 6 34" stroke="#3c4528" stroke-width="3" fill="none"/>` + L(30,28,22,150)+L(48,22,24,40)+L(64,20,22,-40)+L(84,22,26,70)+L(106,24,26,-30)+L(126,30,30,80)+L(146,26,26,20)+L(18,32,20,70) + R(134,30,22)+R(92,20,15)+R(56,24,11);
-const flame = (x, y) => `<circle cx="${x}" cy="${y-6}" r="26" fill="#ffcf87" opacity=".14"/><circle cx="${x}" cy="${y-6}" r="15" fill="#ffcf87" opacity=".22"/><path d="M${x} ${y-20}c6 9 7 13 5 17s-9 4-10 0-1-8 5-17z" fill="#ffd98f"/><path d="M${x} ${y-10}c3 4 3 7 0 9-3-2-3-5 0-9z" fill="#fff6dd"/>`;
-const candle = (x, y, h) => `<path d="M${x-7} ${y-h}h14v${h}h-14z" fill="#f0dcc0"/><path d="M${x+2} ${y-h}h5v${h}h-5z" fill="#b98d72"/><path d="M${x-7} ${y-h}q3 12 5 3q3 14 6 2l3-1v-4z" fill="#fff4de"/><path d="M${x-.7} ${y-h-5}h1.400v6h-1.400z" fill="#2a130e"/>${flame(x, y-h-2)}`;
-const DECOR = [
-  {w:74, lit:1, s: candle(26,138,54) + candle(50,138,34) + `<ellipse cx="38" cy="141" rx="33" ry="6" fill="#a87443"/><ellipse cx="38" cy="139" rx="33" ry="5" fill="#d6a566"/><path d="M8 144h60l-8 6H16z" fill="#7b4d2a"/>`},
-  {w:86, s: `<path d="M42 104C40 80 30 62 26 46M44 104C44 76 46 50 46 28M46 104C50 80 60 66 64 50" stroke="#4c5a35" stroke-width="2.500" fill="none"/>` + L(32,70,18,200)+L(46,62,18,-30)+L(56,72,18,10)+L(44,82,18,190) + R(25,42,15)+R(47,24,17)+R(66,48,14) + `<path d="M30 98h28c-2 10 10 18 10 32 0 12-6 20-12 20H32c-6 0-12-8-12-20 0-14 12-22 10-32z" fill="#7f8fa0"/><path d="M50 98h8c-2 10 10 18 10 32 0 12-6 20-12 20h-8c10-14 8-34 2-52z" fill="#465364"/><path d="M29 110q-7 8-6 20" stroke="#dbe5ea" stroke-width="2.500" fill="none" stroke-linecap="round"/>`},
-  {w:92, lit:1, s: `<path d="M6 134h78v16H6z" fill="#5a1b2c"/><path d="M10 137h74v10H10z" fill="#e6d3b3"/><path d="M12 118h70v16H12z" fill="#1f4a3a"/><path d="M12 121h66v10H12z" fill="#dcc7a5"/><path d="M6 134h12v16H6zM70 118h12v16H70z" fill="#0003"/>` + candle(46,114,30) + `<ellipse cx="46" cy="115" rx="20" ry="4" fill="#d6a566"/>`},
-  {w:66, s: `<path d="M12 62h42v7H12zM12 143h42v7H12z" fill="#a87443"/><path d="M15 69h3v74h-3zM48 69h3v74h-3z" fill="#7b4d2a"/><path d="M20 69h26c0 22-9 26-10 37 1 11 10 15 10 37H20c0-22 9-26 10-37-1-11-10-15-10-37z" fill="#cfe0e2" opacity=".28"/><path d="M23 84h20c-2 10-8 14-9 21h-2c-1-7-7-11-9-21zM21 143c1-9 8-13 12-17 4 4 11 8 12 17z" fill="#e9b7a0"/><path d="M32.500 104h1v24h-1z" fill="#e9b7a0"/>`}
-];
-const decor = i => { const d = DECOR[i % DECOR.length]; return {...d, html: `<svg class="decor" style="width:${d.w}px" viewBox="0 0 ${d.w} 150" aria-hidden="true">${d.s}</svg>`}; };
-
-function shape(b) { // medidas y tipografía del lomo
-  const h0 = hash(b.id), h = 160 + h0 % 38, st = (h0 >> 6) % 4, font = ART.fontOf(b), room = h - 38 - 24;
-  let w = 36 + (h0 >> 9) % 12, s = 20, title = b.title, lines = 1;
+function shape(b, k) { // medidas y tipografía del lomo
+  const h0 = hash(b.id), h = Math.round((160 + h0 % 38) * k), st = (h0 >> 6) % 4, font = ART.fontOf(b), room = h - 38 - 24;
+  let w = Math.round((36 + (h0 >> 9) % 12) * Math.max(k, .85)), s = 20, title = b.title, lines = 1;
   const len = () => ART.measure(title, font, s);
-  while (s > 14 && len() > room) s--;
+  while (s > (/\s/.test(title) ? 14 : 12) && len() > room) s--;
   if (len() > room) { // título largo: dos o tres líneas y, si aún no cabe, puntos suspensivos
     s = 17; while (s > 13 && len() > room * 1.6) s--;
     lines = len() > room * 1.6 ? 3 : 2;
@@ -67,24 +58,56 @@ function visible() {
   if (sort === 'rating') l.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || c(a.title, b.title));
   return l;
 }
+// Reparte los libros por estantes dejando sitio a los adornos elegidos. Sin fin de estantes: quien llama decide cuántos caben.
+function lay(list, width, k) {
+  const rows = [], room = i => width - deco(i).reduce((a, d) => a + (d ? d.w * k + 4 : 0), 0);
+  let i = 0, used = 0; rows[0] = [];
+  for (const b of list) { const s = shape(b, k); while (used + s.w + 1 > room(i)) { i++; used = 0; rows[i] = []; } rows[i].push(s); used += s.w + 1; }
+  return rows;
+}
+const deco = i => (decor.shelves[i] || [null, null]).map(k => DECOR.items[k] || null);
+let pages = 1;
 function render() {
-  const el = $('shelves'), width = el.clientWidth - 12, list = visible(), rows = [[]]; let used = 0;
-  for (const b of list) { const s = shape(b); if (used + s.w + 1 > width) { rows.push([]); used = 0; } rows.at(-1).push(s); used += s.w + 1; }
-  $('demo').hidden = !demo;
-  const reading = books.filter(b => b.start && !b.end).length;
-  $('count').textContent = !books.length ? 'Tu librería personal' : books.length + (books.length === 1 ? ' libro' : ' libros') + (reading ? `, ${reading} en lectura` : '');
-  const min = Math.ceil((innerHeight - $('app').querySelector('header').offsetHeight - 40) / 226);
-  while (rows.length < min) rows.push([]);
-  let d = 0;
-  el.innerHTML = rows.map((r, i) => {
-    let free = width - r.reduce((a, s) => a + s.w + 1, 0), html = '', lit = false, lx = 80;
-    const last = r.length > 1 && !rows[i+1]?.length;
-    html = r.map((s, j) => last && j === r.length - 1 && free > 120 ? (free -= 24, s.html.replace('class="spine', 'class="spine lean').replace('style="', 'style="margin-left:22px;')) : s.html).join('');
-    if (!list.length && i === 0) return `<section class="shelf"><div class="empty">${books.length ? '<h2>Ningún libro coincide</h2><p>Prueba con otro título o autor.</p>' : '<h2>Tu estantería te espera</h2><p>Añade tu primer libro y aparecerá aquí.</p>'}</div></section>`;
-    const n = r.length ? 1 : 2;
-    for (let k = 0; k < n; k++) { const o = decor(d); if (free < o.w + 14) break; d++; html += o.html; free -= o.w; if (o.lit) { lit = true; lx = r.length || k ? 100 - o.w / 2 / width * 100 : 50; } }
-    return `<section class="shelf${lit ? ' lit' : ''}" style="--lx:${lx}%">${html}</section>`;
-  }).join('');
+  $('garland').innerHTML = (DECOR.garlands[decor.garland] || {s: ''}).s;
+  $('clear').hidden = !demo || decorating;
+  const el = $('shelves'), width = el.clientWidth - 12, H = el.clientHeight, list = visible();
+  // Cuantos menos estantes, más grandes los libros; se añaden estantes hasta que cabe todo
+  const lo = Math.max(1, Math.ceil(H / 262)), hi = Math.max(lo, Math.floor(H / 190));
+  let per = lo, k, rows;
+  for (; ; per++) { k = Math.min(1.12, Math.max(.6, (H / per - 26) / 200)); rows = lay(list, width, k); if (rows.length <= per || per >= hi) break; }
+  pages = Math.max(1, Math.ceil(rows.length / per));
+  while (rows.length < pages * per) rows.push([]);
+  const html = rows.map((r, i) => {
+    const [l, d] = deco(i), dw = o => o ? o.w * k : 0, art = (o, c) => o ? `<svg class="decor ${c}" style="width:${o.w * k}px;height:${150 * k}px" viewBox="0 0 ${o.w} 150" aria-hidden="true">${o.s}</svg>` : '';
+    const free = width - dw(l) - dw(d) - r.reduce((a, s) => a + s.w + 1, 0);
+    const lean = r.length > 1 && !rows[i + 1]?.length && free > 60;
+    const books_ = r.map((s, j) => lean && j === r.length - 1 ? s.html.replace('class="spine', 'class="spine lean').replace('style="', `style="margin-left:${Math.round(22 * k)}px;`) : s.html).join('');
+    const lx = d?.lit ? 100 - dw(d) / 2 / width * 100 : l?.lit ? dw(l) / 2 / width * 100 : 0;
+    const empty = !list.length && i === 0 ? `<div class="empty">${books.length ? '<h2>Ningún libro coincide</h2><p>Prueba con otro título o autor.</p>' : '<h2>Tu estantería te espera</h2><p>Añade tu primer libro y aparecerá aquí.</p>'}</div>` : '';
+    const slot = (o, c, n) => `<button class="slot ${c}${o ? ' full' : ''}" data-slot="${i}-${n}" aria-label="Estante ${i + 1}, ${n ? 'derecha' : 'izquierda'}: ${o ? o.n + ', cambiar' : 'añadir adorno'}"${o ? ` style="width:${Math.max(56, dw(o))}px"` : ''}><b>${o ? PENCIL : '+'}</b></button>`;
+    return `<section class="shelf${lx ? ' lit' : ''}" style="--lx:${lx}%">${art(l, 'l')}${books_}${art(d, 'r')}${empty}${slot(l, 'l', 0)}${slot(d, 'r', 1)}</section>`;
+  });
+  const at = el.scrollLeft;
+  el.innerHTML = Array.from({length: pages}, (_, p) => `<div class="page">${html.slice(p * per, p * per + per).join('')}</div>`).join('');
+  el.scrollLeft = at; status();
+}
+const page = () => Math.min(pages - 1, Math.round($('shelves').scrollLeft / $('shelves').clientWidth));
+function status() {
+  const n = books.length, reading = books.filter(b => b.start && !b.end).length, p = page();
+  $('count').textContent = decorating ? 'Toca un hueco para decorarlo' : !n ? 'Tu librería personal' : n + (n === 1 ? ' libro' : ' libros') + (demo ? ' de ejemplo' : reading ? `, ${reading} en lectura` : '') + (pages > 1 ? `, mueble ${p + 1} de ${pages}` : '');
+  $('pager').hidden = pages < 2; $('prevp').disabled = p === 0; $('nextp').disabled = p === pages - 1;
+}
+const go = p => $('shelves').scrollTo({left: p * $('shelves').clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+
+/* ---------- Decorar ---------- */
+let slot = null;
+function setDeco(on) { decorating = on; $('app').classList.toggle('deco', on); $('deco').textContent = on ? 'Hecho' : 'Decorar'; $('deco').setAttribute('aria-pressed', on); $('add').hidden = on; $('clear').hidden = on || !demo; status(); }
+function openPick(id) {
+  slot = id; const g = id === 'g', set = g ? DECOR.garlands : DECOR.items, [i, n] = id.split('-').map(Number);
+  const now = g ? decor.garland : decor.shelves[i]?.[n];
+  $('pt').textContent = g ? 'Adorno del letrero' : 'Elige un adorno';
+  $('opts').innerHTML = `<button class="none" data-o="" aria-pressed="${!now}">Nada</button>` + Object.entries(set).map(([k, o]) => `<button data-o="${k}" aria-pressed="${k === now}"><svg viewBox="0 0 ${g ? '170 112' : o.w + ' 150'}" aria-hidden="true">${o.s}</svg>${o.n}</button>`).join('');
+  $('pick').showModal(); $('pick').scrollTop = 0;
 }
 
 /* ---------- Ficha ---------- */
@@ -139,7 +162,7 @@ $('form').addEventListener('submit', e => {
   if (!save()) { books = before; return; }
   closeForm(); if (i < 0) { q = $('q').value = ''; } render();
   if ($('view').open) openView(b.id);
-  else { const s = document.querySelector(`[data-id="${b.id}"]`); s?.scrollIntoView({block: 'center'}); s?.classList.add('out'); setTimeout(() => s?.classList.remove('out'), 700); toast('Libro colocado en la estantería.'); }
+  else { const s = document.querySelector(`[data-id="${b.id}"]`); if (s) $('shelves').scrollLeft = s.closest('.page').offsetLeft - $('shelves').firstElementChild.offsetLeft; status(); s?.classList.add('out'); setTimeout(() => s?.classList.remove('out'), 700); toast('Libro colocado en la estantería.'); }
 });
 
 /* ---------- Avisos ---------- */
@@ -166,10 +189,24 @@ $('find').addEventListener('click', () => { const t = $('tools'); t.hidden = !t.
 $('q').addEventListener('input', () => { q = $('q').value; render(); });
 $('sort').value = sort; $('sort').addEventListener('change', () => { sort = $('sort').value; store.set('sort', sort); render(); });
 $('clear').addEventListener('click', () => { const old = books; books = []; demo = false; store.set('demo', '0'); save(); render(); toast('Estantería vacía.', 'Deshacer', () => { books = old.concat(books); demo = true; store.set('demo', '1'); save(); render(); }); });
-let lastW = 0; const ro = new ResizeObserver(() => { const w = $('shelves').clientWidth; if (w !== lastW) { lastW = w; render(); } }); ro.observe($('shelves'));
+$('gslot').innerHTML = `<b>${PENCIL}</b>`; $('gslot').classList.add('full');
+$('deco').addEventListener('click', () => setDeco(!decorating));
+$('app').addEventListener('click', e => { const t = e.target.closest('.slot'); if (t) openPick(t.dataset.slot); });
+$('pclose').addEventListener('click', () => $('pick').close());
+$('pick').addEventListener('click', e => {
+  if (e.target === $('pick')) { $('pick').close(); return; }
+  const t = e.target.closest('[data-o]'); if (!t) return; const v = t.dataset.o || null;
+  if (slot === 'g') decor.garland = v;
+  else { const [i, n] = slot.split('-').map(Number); while (decor.shelves.length <= i) decor.shelves.push([null, null]); decor.shelves[i][n] = v; }
+  if (!store.set('decor', JSON.stringify(decor))) toast('No se ha podido guardar en este dispositivo.');
+  $('pick').close(); render(); document.querySelector(`[data-slot="${slot}"]`)?.focus({preventScroll: true});
+});
+$('prevp').addEventListener('click', () => go(page() - 1)); $('nextp').addEventListener('click', () => go(page() + 1));
+$('shelves').addEventListener('scroll', status, {passive: true});
+let last = ''; const ro = new ResizeObserver(() => { const k = $('shelves').clientWidth + 'x' + $('shelves').clientHeight; if (k !== last) { last = k; render(); } }); ro.observe($('shelves'));
 
 // Botón Atrás de Android: devuelve true si había algo abierto que cerrar
-window.readlyBack = () => { if ($('edit').open) { closeForm(); return true; } if ($('view').open) { $('view').close(); return true; } if (!$('tools').hidden) { $('find').click(); return true; } return false; };
+window.readlyBack = () => { if ($('pick').open) { $('pick').close(); return true; } if ($('edit').open) { closeForm(); return true; } if ($('view').open) { $('view').close(); return true; } if (!$('tools').hidden) { $('find').click(); return true; } if (decorating) { setDeco(false); return true; } return false; };
 
 render();
 const pending = parse(store.get('draft')); if (pending) openForm(null, pending);

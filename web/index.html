@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Readly</title>
-<meta name="claude:search" content="Readly es una estantería de libros personal en español. Se crean libros con nombre, autor, valoración de estrellas, resumen y fechas de lectura, y aparecen como lomos verticales en un mueble de madera; al tocar uno se ve su portada ilustrada y su ficha, que se puede editar. Estética oscura de librería romántica, con rosas y velas. Registro o diario de lecturas, biblioteca virtual, parecido a Goodreads.">
+<meta name="claude:search" content="Readly es una estantería de libros personal en español. Se crean libros con nombre, autor, valoración de estrellas, resumen y fechas de lectura, y aparecen como lomos verticales en un mueble de madera; al tocar uno se ve su portada ilustrada y su ficha, que se puede editar. La estantería entera cabe en la pantalla y sus adornos (velas, flores, gato, globo) se eligen estante por estante. Estética oscura de librería romántica, con rosas y velas. Registro o diario de lecturas, biblioteca virtual, parecido a Goodreads.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#5b3426">
 <link rel="stylesheet" href="fonts.css">
@@ -13,19 +13,25 @@
 <div id="app">
   <header>
     <svg class="garland" id="garland" viewBox="0 0 170 112" aria-hidden="true"></svg>
+    <button class="slot gslot" id="gslot" data-slot="g" aria-label="Cambiar el adorno del letrero"></button>
     <div class="top">
-      <div><h1>Readly</h1><p id="count"></p></div>
+      <div><h1>Readly</h1><p><span id="count"></span> <button class="link" id="clear" hidden>Vaciar</button></p></div>
       <button class="icon" id="find" aria-label="Buscar y ordenar" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button>
     </div>
     <div class="tools" id="tools" hidden>
       <input id="q" type="search" placeholder="Título o autor" aria-label="Buscar por título o autor">
       <select id="sort" aria-label="Ordenar"><option value="new">Por llegada</option><option value="title">Por título</option><option value="author">Por autor</option><option value="rating">Mejor valorados</option></select>
     </div>
-    <p class="note" id="demo" hidden>Libros de ejemplo. <button class="link" id="clear">Vaciar la estantería</button></p>
   </header>
-  <main id="shelves"></main>
+  <main id="shelves" tabindex="-1"></main>
+  <footer>
+    <button class="btn sec" id="deco" aria-pressed="false">Decorar</button>
+    <div class="pager" id="pager" hidden><button class="icon" id="prevp" aria-label="Estantería anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="icon" id="nextp" aria-label="Estantería siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <button class="btn" id="add">Añadir libro</button>
+  </footer>
 </div>
-<button class="btn" id="add">Añadir libro</button>
+
+<dialog id="pick" class="sheet" aria-labelledby="pt"><div class="bar"><h2 id="pt">Elige un adorno</h2><button class="txt" id="pclose">Cerrar</button></div><div class="opts" id="opts"></div></dialog>
 
 <dialog id="view" aria-labelledby="vt"><div class="bar"><button class="txt" id="vclose">Volver</button><button class="txt" id="vedit">Editar</button></div><div class="cols" id="vbody"></div></dialog>
 
@@ -43,6 +49,7 @@
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script src="art.js"></script>
+<script src="decor.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
