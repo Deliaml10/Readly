@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Readly</title>
-<meta name="claude:search" content="Readly es una estantería de libros personal en español. Se crean libros con nombre, autor, valoración de estrellas, resumen y fechas de lectura, y aparecen como lomos verticales en un mueble de madera; al tocar uno se ve su portada ilustrada y su ficha, que se puede editar. La estantería entera cabe en la pantalla y sus adornos (velas, flores, gato, globo) se eligen estante por estante. Estética oscura de librería romántica, con rosas y velas. Registro o diario de lecturas, biblioteca virtual, parecido a Goodreads.">
+<meta name="claude:search" content="Readly es una estantería de libros personal en español. Se crean libros con nombre, autor, valoración de estrellas, resumen y fechas de lectura, y aparecen como lomos verticales en un mueble de madera; al tocar uno se ve su portada ilustrada y su ficha, que se puede editar. La estantería entera cabe en la pantalla y sus adornos (velas, flores, gato, globo) se eligen estante por estante. Un cronómetro por libro mide cada rato de lectura y guarda el tiempo y las páginas de cada día. Estética oscura de librería romántica, con rosas y velas. Diario de lecturas, parecido a Goodreads.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#5b3426">
 <link rel="stylesheet" href="fonts.css">
@@ -15,7 +15,7 @@
     <svg class="garland" id="garland" viewBox="0 0 170 112" aria-hidden="true"></svg>
     <button class="slot gslot" id="gslot" data-slot="g" aria-label="Cambiar el adorno del letrero"></button>
     <div class="top">
-      <div><h1>Readly</h1><p><span id="count"></span> <button class="link" id="clear" hidden>Vaciar</button></p></div>
+      <div><h1>Readly</h1><p><span id="count"></span><button id="now" hidden><span id="ntitle"></span><b id="ntime"></b></button> <button class="link" id="clear" hidden>Vaciar</button></p></div>
       <button class="icon" id="find" aria-label="Buscar y ordenar" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button>
     </div>
     <div class="tools" id="tools" hidden>
@@ -34,6 +34,18 @@
 <dialog id="pick" class="sheet" aria-labelledby="pt"><div class="bar"><h2 id="pt">Elige un adorno</h2><button class="txt" id="pclose">Cerrar</button></div><div class="opts" id="opts"></div></dialog>
 
 <dialog id="view" aria-labelledby="vt"><div class="bar"><button class="txt" id="vclose">Volver</button><button class="txt" id="vedit">Editar</button></div><div class="cols" id="vbody"></div></dialog>
+
+<dialog id="session" class="sheet" aria-labelledby="st"><div class="bar"><h2 id="st"></h2><button class="txt" id="sclose" type="button">Volver</button></div>
+  <form id="sform" novalidate autocomplete="off">
+    <div class="two"><div><label for="from">Página inicial</label><input id="from" type="number" inputmode="numeric" min="0" step="1"></div><div><label for="to">Página final</label><input id="to" type="number" inputmode="numeric" min="0" step="1"></div></div>
+    <p class="spg" id="spg" aria-live="polite"></p>
+    <div><label for="mins">Minutos leyendo</label><input id="mins" type="number" inputmode="numeric" min="1" max="1440" step="1"></div>
+    <label class="check" id="finrow"><input id="fin" type="checkbox"> He terminado el libro</label>
+    <p class="err" id="serr" role="alert" hidden></p>
+    <button class="btn" type="submit">Guardar lectura</button>
+    <button class="link" id="sdel" type="button"></button>
+  </form>
+</dialog>
 
 <dialog id="edit" aria-labelledby="et">
   <div class="bar"><button class="txt" id="ecancel" type="button">Cancelar</button><h2 id="et">Nuevo libro</h2><button class="txt" type="submit" form="form">Guardar</button></div>

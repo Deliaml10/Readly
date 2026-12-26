@@ -23,7 +23,7 @@ const samples = () => [
   ['El gato negro','Edgar Allan Poe',null,'','','',8],
   ['Frankenstein','Mary Shelley',4,'2026-12-10','','',4],
   ['Mujercitas','Louisa May Alcott',null,'','','',9]
-].map(a => make(...a));
+].map(a => make(...a)).map(b => b.title === 'Frankenstein' ? {...b, sessions: [['2026-12-10', 38, 7, 31], ['2026-12-11', 52, 31, 66], ['2026-12-13', 24, 66, 81]].map(([d, m, from, to], i) => ({id: 'e' + i, day: d, ms: m * 6e4, from, to}))} : b);
 
 let books = parse(store.get('books'));
 let demo = store.get('demo') === '1';
@@ -48,7 +48,7 @@ function shape(b, k) { // medidas y tipografía del lomo
     w = Math.max(w, Math.ceil(lines * s * 1.12) + 14);
   }
   const p = PALS[b.pal];
-  return {w, h, html: `<button class="spine s${st}" data-id="${esc(b.id)}" aria-label="${esc(b.title + (b.author ? ', ' + b.author : ''))}" style="width:${w}px;height:${h}px;--t:${p.t};--i:${p.i}"><span class="em">${ART.emblem(b.motif)}</span><span class="tt" style='font:${ART.setFont(font, s).replace('px', 'px/1.12')};${lines > 1 ? 'overflow-wrap:anywhere' : 'white-space:nowrap'}'><span class="tx">${esc(title)}</span></span><span class="ft"></span></button>`};
+  return {w, h, html: `<button class="spine s${st}${b.timer ? ' now' : ''}" data-id="${esc(b.id)}" aria-label="${esc(b.title + (b.author ? ', ' + b.author : ''))}" style="width:${w}px;height:${h}px;--t:${p.t};--i:${p.i}"><span class="em">${ART.emblem(b.motif)}</span><span class="tt" style='font:${ART.setFont(font, s).replace('px', 'px/1.12')};${lines > 1 ? 'overflow-wrap:anywhere' : 'white-space:nowrap'}'><span class="tx">${esc(title)}</span></span><span class="ft"></span></button>`};
 }
 function visible() {
   const n = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), k = n(q.trim());
@@ -94,6 +94,7 @@ function render() {
 const page = () => Math.min(pages - 1, Math.round($('shelves').scrollLeft / $('shelves').clientWidth));
 function status() {
   const n = books.length, reading = books.filter(b => b.start && !b.end).length, p = page();
+  const t = timed(); $('now').hidden = !t || decorating; $('count').hidden = !$('now').hidden; if (t) { $('ntitle').textContent = (t.timer.at ? 'Leyendo ' : 'En pausa: ') + t.title; $('ntime').textContent = clock(spent(t.timer)); $('clear').hidden = true; }
   $('count').textContent = decorating ? 'Toca un hueco para decorarlo' : !n ? 'Tu librería personal' : n + (n === 1 ? ' libro' : ' libros') + (demo ? ' de ejemplo' : reading ? `, ${reading} en lectura` : '') + (pages > 1 ? `, mueble ${p + 1} de ${pages}` : '');
   $('pager').hidden = pages < 2; $('prevp').disabled = p === 0; $('nextp').disabled = p === pages - 1;
 }
@@ -102,6 +103,7 @@ const go = p => $('shelves').scrollTo({left: p * $('shelves').clientWidth, behav
 /* ---------- Decorar ---------- */
 let slot = null;
 function setDeco(on) { decorating = on; $('app').classList.toggle('deco', on); $('deco').textContent = on ? 'Hecho' : 'Decorar'; $('deco').setAttribute('aria-pressed', on); $('add').hidden = on; $('clear').hidden = on || !demo; status(); }
+$('now').addEventListener('click', () => { const b = timed(); if (b) openView(b.id); });
 function openPick(id) {
   slot = id; const g = id === 'g', set = g ? DECOR.garlands : DECOR.items, [i, n] = id.split('-').map(Number);
   const now = g ? decor.garland : decor.shelves[i]?.[n];
@@ -114,13 +116,86 @@ function openPick(id) {
 const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.200 6.800.8-5 4.600 1.300 6.700L12 17.500l-6 3.300 1.300-6.700-5-4.600 6.800-.8z" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/></svg>`;
 const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmt = s => s ? day(s).toLocaleDateString('es-ES', {day:'numeric', month:'long', year:'numeric'}) : 'Sin fecha';
-function openView(id) {
+function openView(id, stay) {
   const b = books.find(x => x.id === id); if (!b) return; current = id;
   const days = b.start && b.end ? Math.round((day(b.end) - day(b.start)) / 864e5) + 1 : 0;
-  $('vbody').innerHTML = `<div class="stage"><div class="book">${ART.cover(b)}</div><div class="table"></div></div><div class="info"><h2 id="vt">${esc(b.title)}</h2>${b.author ? `<p class="by">${esc(b.author)}</p>` : ''}<div class="stars">${b.rating === null ? '<span style="margin:0">Sin valorar</span>' : [1,2,3,4,5].map(i => star(i <= b.rating)).join('') + `<span>${b.rating} de 5</span>`}</div><dl class="dates"><div><dt>Empezado</dt><dd>${fmt(b.start)}</dd></div><div><dt>Terminado</dt><dd>${b.end ? fmt(b.end) : b.start ? 'Leyendo ahora' : 'Sin fecha'}</dd></div></dl>${days ? `<p class="by">Leído en ${days} ${days === 1 ? 'día' : 'días'}</p>` : ''}<p class="sum"${b.summary ? '' : ' style="color:var(--soft)"'}>${esc(b.summary) || 'Todavía no has escrito un resumen.'}</p><div class="acts"><button class="btn" id="vedit2">Editar</button><button class="btn sec" id="vdel">Eliminar</button></div></div>`;
+  $('vbody').innerHTML = `<div class="stage${b.timer ? ' small' : ''}"><div class="book">${ART.cover(b)}</div><div class="table"></div></div><div class="info"><h2 id="vt">${esc(b.title)}</h2>${b.author ? `<p class="by">${esc(b.author)}</p>` : ''}<div class="stars">${b.rating === null ? '<span style="margin:0">Sin valorar</span>' : [1,2,3,4,5].map(i => star(i <= b.rating)).join('') + `<span>${b.rating} de 5</span>`}</div><dl class="dates"><div><dt>Empezado</dt><dd>${fmt(b.start)}</dd></div><div><dt>Terminado</dt><dd>${b.end ? fmt(b.end) : b.start ? 'Leyendo ahora' : 'Sin fecha'}</dd></div></dl>${days ? `<p class="by">Leído en ${days} ${days === 1 ? 'día' : 'días'}</p>` : ''}${readPanel(b)}<p class="sum"${b.summary ? '' : ' style="color:var(--soft)"'}>${esc(b.summary) || 'Todavía no has escrito un resumen.'}</p><div class="acts"><button class="btn" id="vedit2">Editar</button><button class="btn sec" id="vdel">Eliminar</button></div></div>`;
   if (!$('view').open) $('view').showModal();
-  $('view').scrollTop = 0;
+  if (!stay) $('view').scrollTop = 0;
 }
+
+/* ---------- Cronómetro y registro de lectura ----------
+   b.timer = {day, acc, at}: acc son los ms ya contados y at la hora del último «play» (null en pausa).
+   Se calcula con la hora del reloj, así que sigue contando con la app cerrada o la pantalla apagada.
+   b.sessions = [{id, day, ms, from, to}] */
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const spent = t => t.acc + (t.at ? Math.max(0, Date.now() - t.at) : 0);
+const clock = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+const dur = ms => { const m = Math.round(ms / 6e4), h = Math.floor(m / 60); return m < 1 ? 'menos de 1 min' : h ? `${h} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
+const pags = n => `${n} ${n === 1 ? 'página' : 'páginas'}`;
+const timed = () => books.find(b => b.timer);
+const sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
+const ICON = {play: 'M7 4l13 8-13 8z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z', stop: 'M5 5h14v14H5z'};
+const ico = k => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+
+function readPanel(b) {
+  const t = b.timer, l = b.sessions || []; let html = '';
+  if (t) html += `<div class="watch on"><p>${t.at ? 'Leyendo' : 'En pausa'}</p><div class="clock" data-clock role="timer">${clock(spent(t))}</div><div class="acts"><button class="btn sec" id="${t.at ? 'tpause' : 'tplay'}">${ico(t.at ? 'pause' : 'play')}${t.at ? 'Pausar' : 'Seguir'}</button><button class="btn" id="tstop">${ico('stop')}Parar</button></div></div>`;
+  else if (!b.end) html += `<div class="watch"><button class="btn" id="tplay">${ico('play')}Empezar a leer</button><button class="link" id="tdone">Marcar como terminado</button></div>`;
+  if (!l.length) return html;
+  const ms = sum(l, x => x.ms), pg = sum(l, x => x.to - x.from), days = [...new Set(l.map(x => x.day))].sort().reverse();
+  return html + `<section class="log"><h3>Diario de lectura</h3><dl class="tot"><div><dd>${dur(ms)}</dd><dt>en total</dt></div><div><dd>${pg}</dd><dt>${pg === 1 ? 'página leída' : 'páginas leídas'}</dt></div><div><dd>${days.length}</dd><dt>${days.length === 1 ? 'día leyendo' : 'días leyendo'}</dt></div></dl>` + days.map(d => {
+    const of = l.filter(x => x.day === d);
+    return `<div class="day"><p><b>${day(d).toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'})}</b><span>${dur(sum(of, x => x.ms))}, ${pags(sum(of, x => x.to - x.from))}</span></p>${of.map(x => `<button data-s="${esc(x.id)}" aria-label="Corregir la lectura de la página ${x.from} a la ${x.to}"><span>De la página ${x.from} a la ${x.to}${of.length > 1 ? `, ${dur(x.ms)}` : ''}</span>${PENCIL}</button>`).join('')}</div>`;
+  }).join('') + '</section>';
+}
+// Aplica un cambio al libro abierto; si no se puede guardar, lo deshace
+function change(id, patch) {
+  const i = books.findIndex(b => b.id === id), old = books[i]; if (i < 0) return false;
+  books[i] = {...old, ...patch}; if (!save()) { books[i] = old; return false; }
+  render(); if ($('view').open && current === id) openView(id, true); return true;
+}
+function play(b) {
+  const o = timed();
+  if (o && o.id !== b.id) { toast(`Ya tienes en marcha «${o.title.length > 28 ? o.title.slice(0, 27) + '…' : o.title}».`, 'Ir a ese libro', () => openView(o.id)); return; }
+  change(b.id, {timer: b.timer ? {...b.timer, at: Date.now()} : {day: today(), acc: 0, at: Date.now()}, start: b.start || today()});
+}
+const pause = b => change(b.id, {timer: {...b.timer, acc: spent(b.timer), at: null}});
+const finish = (b, d) => ({end: b.start && d < b.start ? b.start : d});
+
+let ses = null; // lectura que se está apuntando: {book, id (null si es nueva), ms, mins}
+function openSession(b, x) {
+  const l = b.sessions || [], ms = x ? x.ms : spent(b.timer), mins = Math.max(1, Math.round(ms / 6e4));
+  ses = {book: b.id, id: x ? x.id : null, ms, mins};
+  $('st').textContent = x ? 'Corregir lectura' : '¿Cuánto has leído?';
+  $('from').value = x ? x.from : l.length ? l.at(-1).to : ''; $('to').value = x ? x.to : ''; $('mins').value = mins;
+  $('fin').checked = false; $('finrow').hidden = !!x || !!b.end; $('sdel').textContent = x ? 'Eliminar esta lectura' : 'Descartar este tiempo';
+  $('serr').hidden = true; read(); if (!$('session').open) $('session').showModal();
+  $($('from').value === '' ? 'from' : 'to').focus();
+}
+const num = id => { const v = $(id).value.trim(); return /^\d+$/.test(v) ? +v : null; };
+function read() { const a = num('from'), z = num('to'); $('spg').textContent = a !== null && z !== null && z >= a ? `Has leído ${pags(z - a)}.` : ''; }
+$('sform').addEventListener('input', () => { $('serr').hidden = true; read(); });
+$('sform').addEventListener('submit', e => {
+  e.preventDefault(); const from = num('from'), to = num('to'), m = num('mins'), b = books.find(x => x.id === ses.book);
+  const bad = from === null ? ['from', 'Escribe la página en la que empezaste.'] : to === null ? ['to', 'Escribe la página en la que lo has dejado.'] : to < from ? ['to', 'La página final no puede ser menor que la inicial.'] : !m || m > 1440 ? ['mins', 'Escribe los minutos, entre 1 y 1440.'] : null;
+  if (bad) { $('serr').textContent = bad[1]; $('serr').hidden = false; $(bad[0]).focus(); return; }
+  const ms = m === ses.mins ? ses.ms : m * 6e4, l = b.sessions || [];
+  const x = ses.id ? {...l.find(y => y.id === ses.id), from, to, ms} : {id: Date.now().toString(36), day: b.timer.day, from, to, ms};
+  const patch = {sessions: ses.id ? l.map(y => y.id === x.id ? x : y) : [...l, x]};
+  if (!ses.id) { patch.timer = null; if ($('fin').checked) Object.assign(patch, finish(b, x.day)); }
+  if (!change(b.id, patch)) return;
+  const done = !!patch.end; $('session').close(); toast(done ? '¡Libro terminado!' : 'Lectura guardada.');
+});
+$('sdel').addEventListener('click', () => {
+  const b = books.find(x => x.id === ses.book), old = {timer: b.timer, sessions: b.sessions}, isNew = !ses.id;
+  if (!change(b.id, isNew ? {timer: null} : {sessions: b.sessions.filter(x => x.id !== ses.id)})) return;
+  $('session').close(); toast(isNew ? 'Tiempo descartado.' : 'Lectura eliminada.', 'Deshacer', () => change(b.id, old));
+});
+$('sclose').addEventListener('click', () => $('session').close());
+function tick() { const b = timed(); if (!b || !b.timer.at) return; const c = clock(spent(b.timer)); $('ntime').textContent = c; if (current === b.id) document.querySelectorAll('[data-clock]').forEach(e => e.textContent = c); }
+setInterval(tick, 1000); document.addEventListener('visibilitychange', tick);
 
 /* ---------- Formulario ---------- */
 const FIELDS = ['title', 'author', 'start', 'end', 'summary'];
@@ -158,6 +233,7 @@ $('form').addEventListener('submit', e => {
   if (draft.start && draft.end && draft.end < draft.start) { $('derr').hidden = false; $('end').setAttribute('aria-invalid', 'true'); $('end').focus(); return; }
   const {seed, ...b} = look(); for (const f of ['title', 'author', 'summary']) b[f] = b[f].trim();
   const i = books.findIndex(x => x.id === b.id), before = books.slice();
+  if (i >= 0) { b.sessions = books[i].sessions; b.timer = books[i].timer; }
   if (i < 0) books.push(b); else books[i] = b;
   if (!save()) { books = before; return; }
   closeForm(); if (i < 0) { q = $('q').value = ''; } render();
@@ -169,7 +245,7 @@ $('form').addEventListener('submit', e => {
 let timer;
 function toast(msg, action, fn) {
   const t = $('toast'); clearTimeout(timer); t.hidden = false; t.textContent = msg;
-  (document.querySelector('dialog[open]:last-of-type') || document.body).append(t);
+  ([...document.querySelectorAll('dialog[open]')].at(-1) || document.body).append(t);
   if (action) { const b = document.createElement('button'); b.textContent = action; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); }
   timer = setTimeout(() => t.hidden = true, action ? 7000 : 2600);
 }
@@ -180,6 +256,12 @@ $('add').addEventListener('click', () => openForm());
 $('vclose').addEventListener('click', () => $('view').close());
 $('view').addEventListener('click', e => {
   const id = e.target.id, i = books.findIndex(x => x.id === current);
+  const act = e.target.closest('button'), b = books[i]; if (!act || !b) return;
+  if (act.id === 'tplay') play(b);
+  if (act.id === 'tpause') pause(b);
+  if (act.id === 'tstop') { if (!b.timer.at || pause(b)) openSession(books[i]); }
+  if (act.id === 'tdone') { const old = b.end; if (change(b.id, {start: b.start || today(), ...finish(b, today())})) toast('¡Libro terminado!', 'Deshacer', () => change(b.id, {end: old, start: b.start})); }
+  if (act.dataset.s) openSession(b, b.sessions.find(x => x.id === act.dataset.s));
   if (id === 'vedit' || id === 'vedit2') openForm(books[i]);
   if (id === 'vdel') { const b = books[i]; books.splice(i, 1); if (!save()) { books.splice(i, 0, b); return; } $('view').close(); render(); toast('Libro eliminado.', 'Deshacer', () => { books.splice(i, 0, b); save(); render(); }); }
 });
@@ -206,7 +288,7 @@ $('shelves').addEventListener('scroll', status, {passive: true});
 let last = ''; const ro = new ResizeObserver(() => { const k = $('shelves').clientWidth + 'x' + $('shelves').clientHeight; if (k !== last) { last = k; render(); } }); ro.observe($('shelves'));
 
 // Botón Atrás de Android: devuelve true si había algo abierto que cerrar
-window.readlyBack = () => { if ($('pick').open) { $('pick').close(); return true; } if ($('edit').open) { closeForm(); return true; } if ($('view').open) { $('view').close(); return true; } if (!$('tools').hidden) { $('find').click(); return true; } if (decorating) { setDeco(false); return true; } return false; };
+window.readlyBack = () => { if ($('session').open) { $('session').close(); return true; } if ($('pick').open) { $('pick').close(); return true; } if ($('edit').open) { closeForm(); return true; } if ($('view').open) { $('view').close(); return true; } if (!$('tools').hidden) { $('find').click(); return true; } if (decorating) { setDeco(false); return true; } return false; };
 
 render();
 const pending = parse(store.get('draft')); if (pending) openForm(null, pending);

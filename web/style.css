@@ -120,3 +120,25 @@ textarea{min-height:120px;resize:vertical;display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-height:560px){header{padding-block:6px 4px}.top h1{font-size:34px}.garland{height:80px}footer{padding-block:5px}}
 @media(max-height:380px){footer .btn{min-height:44px;padding-block:6px}.top p{min-height:0}}
+
+/* Cronómetro y diario */
+.btn svg{width:18px;height:18px;margin-right:8px;vertical-align:-3px}
+.watch{margin-top:22px;display:grid;justify-items:center;gap:6px;padding:16px;border-radius:12px;background:#3a1824}
+.watch .btn{min-width:min(100%,240px)}
+.watch.on{background:radial-gradient(circle at 50% 30%,#8a4430,#4a1f2b 70%)}
+.watch p{margin:0;color:#f3d3c4}
+.watch .acts{width:100%;margin-top:8px}.watch .acts .btn{min-width:0;padding-inline:10px}
+.stage.small{padding-top:18px}@media(max-width:759px){.stage.small .book{width:min(32vw,140px)}}
+.clock{font:700 56px/1.05 var(--ui);font-variant-numeric:tabular-nums lining-nums;color:#ffe7c4}
+.log{margin-top:28px}.log h3{font:400 26px/1.1 var(--disp);margin:0}
+.tot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin:12px 0 8px}
+.tot div{display:flex;flex-direction:column}.tot dd{margin:0;font-size:22px;font-weight:700;color:#ffd9a6;line-height:1.2}.tot dt{color:var(--soft);font-size:15px}
+.day{border-top:1px solid var(--line);padding:12px 0 4px}
+.day p{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}.day b::first-letter{text-transform:uppercase}.day b{display:inline-block}
+.day button{width:100%;min-height:44px;background:none;border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soft);text-align:start}
+.day button svg{width:16px;height:16px;flex:none;color:var(--rose)}
+#sform{gap:14px;width:100%}.spg{margin:0;min-height:26px;color:#ffd9a6}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;margin:0}.check input{width:24px;height:24px;min-height:0;accent-color:#b23a50;flex:none}
+#now{display:flex;gap:8px;align-items:center;max-width:min(58vw,420px);min-height:32px;border:0;border-radius:16px;padding:3px 12px;background:#b23a50;color:#fff;font-size:15px;position:relative;z-index:2}
+#ntitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ntime{font-variant-numeric:tabular-nums lining-nums;flex:none}
+.spine.now{overflow:visible;box-shadow:0 0 16px 2px #ffcf87aa}
