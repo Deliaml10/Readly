@@ -37,12 +37,12 @@
 
 <dialog id="session" class="sheet" aria-labelledby="st"><div class="bar"><h2 id="st"></h2><button class="txt" id="sclose" type="button">Volver</button></div>
   <form id="sform" novalidate autocomplete="off">
-    <div class="two"><div><label for="from">Página inicial</label><input id="from" type="number" inputmode="numeric" min="0" step="1"></div><div><label for="to">Página final</label><input id="to" type="number" inputmode="numeric" min="0" step="1"></div></div>
+    <div class="two"><div id="fromrow"><label for="from">Página inicial</label><input id="from" type="number" inputmode="numeric" min="0" step="1"></div><div id="torow"><label for="to">Página final</label><input id="to" type="number" inputmode="numeric" min="0" step="1"></div></div>
     <p class="spg" id="spg" aria-live="polite"></p>
-    <div><label for="mins">Minutos leyendo</label><input id="mins" type="number" inputmode="numeric" min="1" max="1440" step="1"></div>
+    <div id="minrow"><label for="mins">Minutos leyendo</label><input id="mins" type="number" inputmode="numeric" min="1" max="1440" step="1"></div>
     <label class="check" id="finrow"><input id="fin" type="checkbox"> He terminado el libro</label>
     <p class="err" id="serr" role="alert" hidden></p>
-    <button class="btn" type="submit">Guardar lectura</button>
+    <button class="btn" type="submit" id="sok"></button>
     <button class="link" id="sdel" type="button"></button>
   </form>
 </dialog>
